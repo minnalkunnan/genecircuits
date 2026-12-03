@@ -13,6 +13,10 @@ export const plugins = [
   new CopyWebpackPlugin({
     patterns: [
       {
+        from: path.resolve(__dirname, 'public/navbar.css'),
+        to: 'main_window/navbar.css',
+      },
+      {
         from: path.resolve(__dirname, 'public/turing-pattern.html'),
         to: 'main_window/turing-pattern.html',
       },

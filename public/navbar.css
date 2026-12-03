@@ -1,0 +1,121 @@
+/* Shared toolbar chrome for the React app and the embedded simulator. */
+:root {
+  --nav-ink: #e7ede7;
+  --nav-muted: #adb8b0;
+  --nav-border: #526057;
+  --nav-hover: #1e2b23;
+  --nav-field: #0f1512;
+  --nav-focus: #3ca683;
+  --nav-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+:root[data-theme="light"] {
+  --nav-ink: #1c2620;
+  --nav-muted: #5f6b63;
+  --nav-border: #b4c1b9;
+  --nav-hover: #eaf0ec;
+  --nav-field: #f9fbfa;
+}
+
+.circuit-ribbon,
+header.simulator-navbar {
+  box-sizing: border-box;
+  min-height: 63px;
+  padding: 12px;
+  column-gap: 12px;
+  font-family: var(--nav-font);
+  color: var(--nav-ink);
+  flex-shrink: 0;
+}
+.circuit-app-title,
+.simulator-navbar .app-title {
+  color: var(--nav-ink);
+  font-family: var(--nav-font);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+.circuit-brand-actions,
+.simulator-navbar .h-left { gap: 12px; }
+.circuit-file-actions,
+.circuit-sim-actions,
+.simulator-navbar .h-file-actions,
+.simulator-navbar .h-right { gap: 8px; }
+
+.circuit-ribbon .rt-IconButton,
+.simulator-navbar .icon-btn {
+  box-sizing: border-box;
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  color: var(--nav-muted);
+  background: transparent;
+  border: 1px solid var(--nav-border);
+  border-radius: 8px;
+  box-shadow: none;
+  cursor: pointer;
+}
+.circuit-ribbon .rt-IconButton:hover:not(:disabled),
+.simulator-navbar .icon-btn:hover:not(:disabled) {
+  background: var(--nav-hover);
+  border-color: var(--nav-border);
+}
+.circuit-ribbon .rt-IconButton:focus-visible,
+.simulator-navbar .icon-btn:focus-visible {
+  outline: 2px solid var(--nav-focus);
+  outline-offset: 2px;
+}
+.circuit-ribbon .rt-IconButton svg,
+.simulator-navbar .icon-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.circuit-project-name .rt-TextFieldRoot,
+.simulator-navbar .proj-input {
+  box-sizing: border-box;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid var(--nav-border);
+  border-radius: 6px;
+  box-shadow: none;
+  background: var(--nav-field);
+  color: var(--nav-ink);
+  font: 400 14px/20px var(--nav-font);
+  letter-spacing: normal;
+  text-align: center;
+}
+.circuit-project-name .rt-TextFieldInput,
+.simulator-navbar .proj-input {
+  padding: 0 8px;
+  text-indent: 0;
+  font: 400 14px/20px var(--nav-font);
+  letter-spacing: normal;
+}
+.circuit-project-name .rt-TextFieldRoot:focus-within,
+.simulator-navbar .proj-input:focus {
+  outline: 2px solid var(--nav-focus);
+  outline-offset: -1px;
+  box-shadow: none;
+  background: var(--nav-field);
+}
+.simulator-navbar .run-btn,
+.simulator-navbar .time-badge {
+  min-height: 38px;
+  height: 38px;
+  border-radius: 8px;
+  font-family: var(--nav-font);
+}
+@media (max-width: 800px) {
+  .circuit-ribbon,
+  header.simulator-navbar { padding: 8px; }
+  .circuit-file-actions,
+  .circuit-sim-actions,
+  .simulator-navbar .h-file-actions,
+  .simulator-navbar .h-right { gap: 4px; }
+}

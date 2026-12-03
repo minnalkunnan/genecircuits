@@ -316,11 +316,13 @@ const TopRibbon: React.FC<{ mode?: SimulatorMode; onModeChange?: (mode: Simulato
                         </IconButton>
                     </Tooltip>
 
+                    {mode === "canvas" && (
                     <Tooltip content="Clear Canvas">
                         <IconButton aria-label="Clear canvas" variant="outline" size="3" color="gray" onClick={() => setShowClearConfirmation(true)}>
                             <Trash2 size={20} />
                         </IconButton>
                     </Tooltip>
+                    )}
 
                     <Tooltip content="Settings">
                         <IconButton aria-label="Circuit settings" variant="outline" size="3" color="gray" onClick={() => setShowSettingsWindow(!showSettingsWindow)}>
