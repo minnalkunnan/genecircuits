@@ -3,6 +3,8 @@ import { runSimulation } from "../api/backendClient.web";
 import { analyse } from "./analyse";
 import Brick from "./Brick";
 import { compileCircuit } from "./compile";
+import DebugChat from "./DebugChat";
+import { buildDebugContext } from "./debugSnapshot";
 import {
     BH,
     canAppend,
@@ -95,6 +97,7 @@ export default function BrickBench({ active = true }: BrickBenchProps) {
     const [frac, setFrac] = useState(0);
     const [playing, setPlaying] = useState(true);
     const [partsOpen, setPartsOpen] = useState(true);
+    const [genesOpen, setGenesOpen] = useState(true);
     const [drag, setDrag] = useState<{ part: PartDraft; x: number; y: number } | null>(null);
     const [channel, setChannel] = useState("merge");
     const [gain, setGain] = useState(1.4);
@@ -105,6 +108,7 @@ export default function BrickBench({ active = true }: BrickBenchProps) {
     const dragRef = useRef<{ part: PartDraft; sx: number; sy: number; moved: boolean } | null>(null);
 
     const an = useMemo(() => analyse(cons), [cons]);
+    const debugContext = useMemo(() => buildDebugContext(an, sim, simError), [an, sim, simError]);
     const payload = useMemo(() => compileCircuit(cons, T), [cons, T]);
     const scene = useMemo(() => buildScene(an.info, an.edges, an.incoherent), [an]);
 
@@ -390,10 +394,10 @@ export default function BrickBench({ active = true }: BrickBenchProps) {
 
             {/* ── PARTS sidebar ─────────────────────────────── */}
             <aside className="brick-bench bb-col" aria-label="Parts" style={{
-                flex: "0 0 auto", width: partsOpen ? 232 : 46, background: SUNK, borderRight: `1px solid ${LINE}`,
+                flex: "0 0 auto", width: partsOpen ? 176 : 40, minHeight: 0, background: SUNK, borderRight: `1px solid ${LINE}`,
                 overflowY: "auto", overflowX: "hidden", transition: "width .15s ease",
             }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: partsOpen ? "space-between" : "center", padding: "18px 16px 14px", position: "sticky", top: 0, background: SUNK, zIndex: 1 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: partsOpen ? "space-between" : "center", padding: "12px 12px 8px", position: "sticky", top: 0, background: SUNK, zIndex: 1 }}>
                     {partsOpen && <span style={SEC}>Parts</span>}
                     <button type="button" onClick={() => setPartsOpen((o) => !o)} aria-label={partsOpen ? "Collapse parts panel" : "Expand parts panel"}
                         style={{ background: "transparent", border: "none", color: MUT, cursor: "pointer", fontSize: 16, lineHeight: 1, padding: 0 }}>
@@ -401,11 +405,11 @@ export default function BrickBench({ active = true }: BrickBenchProps) {
                     </button>
                 </div>
                 {partsOpen && (
-                    <div style={{ padding: "0 16px 32px" }}>
+                    <div style={{ padding: "0 12px 20px" }}>
                         {palette.map((grp) => (
-                            <div key={grp.head} style={{ marginBottom: 24 }}>
-                                <div style={{ ...SEC, marginBottom: 11 }}>{grp.head}</div>
-                                <div style={{ display: "flex", flexDirection: "column", gap: 11, alignItems: "flex-start" }}>
+                            <div key={grp.head} style={{ marginBottom: 14 }}>
+                                <div style={{ ...SEC, marginBottom: 8 }}>{grp.head}</div>
+                                <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "flex-start" }}>
                                     {grp.items.map((p, i) => <Brick key={grp.head + i} part={p} onPointerDown={startDrag(p)} hint="drag or tap to add" />)}
                                 </div>
                             </div>
@@ -416,23 +420,41 @@ export default function BrickBench({ active = true }: BrickBenchProps) {
 
             {/* ── GENES column ──────────────────────────────── */}
             <section className="brick-bench bb-col" aria-label="Genes" style={{
-                flex: "0 0 auto", width: 460, minWidth: 0, borderRight: `1px solid ${LINE}`,
-                overflowY: "auto", padding: "18px 22px 36px",
+                flex: "0 0 auto", width: genesOpen ? 320 : 40, minWidth: 0, minHeight: 0, borderRight: `1px solid ${LINE}`,
+                overflowY: "auto", overflowX: "hidden", transition: "width .15s ease",
+                padding: genesOpen ? "12px 12px 20px" : 0,
+                background: genesOpen ? "transparent" : SUNK,
             }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
-                    <span style={{ ...SEC, fontSize: 12 }}>Genes</span>
-                    <select value={key} onChange={(e) => load(e.target.value)}
-                        style={{ marginLeft: "auto", background: PANEL, color: INK, border: `1px solid ${LINE}`, borderRadius: 7, padding: "7px 10px", fontSize: 13 }} aria-label="Load circuit">
-                        {Object.entries(PRESETS).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
-                    </select>
+                <div style={{
+                    display: "flex", alignItems: "center", justifyContent: genesOpen ? "flex-start" : "center",
+                    gap: 8, marginBottom: genesOpen ? 12 : 0, padding: genesOpen ? 0 : "12px 0 8px",
+                    position: "sticky", top: 0, background: genesOpen ? FIELD : SUNK, zIndex: 1,
+                }}>
+                    {genesOpen && <span style={{ ...SEC, fontSize: 12 }}>Genes</span>}
+                    <button type="button" onClick={() => setGenesOpen((o) => !o)} aria-label={genesOpen ? "Collapse genes panel" : "Expand genes panel"}
+                        style={{ background: "transparent", border: "none", color: MUT, cursor: "pointer", fontSize: 16, lineHeight: 1, padding: 0 }}>
+                        {genesOpen ? "‹" : "›"}
+                    </button>
+                    {genesOpen && (
+                        <select value={key} onChange={(e) => load(e.target.value)}
+                            style={{ marginLeft: "auto", maxWidth: "70%", background: PANEL, color: INK, border: `1px solid ${LINE}`, borderRadius: 7, padding: "7px 10px", fontSize: 13 }} aria-label="Load circuit">
+                            {Object.entries(PRESETS).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
+                        </select>
+                    )}
                 </div>
+                {!genesOpen && (
+                    <button type="button" onClick={() => setGenesOpen(true)} aria-label="Expand genes panel"
+                        style={{ display: "block", width: "100%", border: "none", background: "transparent", color: MUT, cursor: "pointer", writingMode: "vertical-rl", fontSize: 11, letterSpacing: 0.8, textTransform: "uppercase", padding: "8px 0 16px" }}>
+                        Genes
+                    </button>
+                )}
 
-                {draftZone}
-                {ruleNote && (
+                {genesOpen && draftZone}
+                {genesOpen && ruleNote && (
                     <div role="status" style={{ fontSize: 12.5, color: AMBER, lineHeight: 1.4, marginBottom: 10 }}>{ruleNote}</div>
                 )}
 
-                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                {genesOpen && <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                     {an.info.filter((x) => x.c.id !== draftId).map((x) => {
                         const c = x.c;
                         const on = selId === c.id;
@@ -451,9 +473,9 @@ export default function BrickBench({ active = true }: BrickBenchProps) {
                                         style={{ background: "transparent", border: "none", color: INK, cursor: "pointer", padding: 0, fontSize: 14, lineHeight: 1 }}>
                                         {isOpen ? "▾" : "▸"}
                                     </button>
-                                    <span onClick={() => setSelId(c.id)} style={{ display: "flex", alignItems: "center", gap: 7, cursor: "pointer" }}>
-                                        <span style={{ width: 10, height: 10, borderRadius: 99, background: x.color, boxShadow: lit > yMax * 0.5 ? `0 0 8px ${x.color}` : "none" }} />
-                                        <span style={{ fontSize: 12.5, fontFamily: MONO }}>{c.name ? `${c.name}  ${x.full}` : x.full}</span>
+                                    <span onClick={() => setSelId(c.id)} style={{ display: "flex", alignItems: "center", gap: 7, cursor: "pointer", minWidth: 0, flex: "1 1 auto" }}>
+                                        <span style={{ width: 10, height: 10, borderRadius: 99, background: x.color, boxShadow: lit > yMax * 0.5 ? `0 0 8px ${x.color}` : "none", flex: "0 0 auto" }} />
+                                        <span style={{ fontSize: 12.5, fontFamily: MONO, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.name ? `${c.name}  ${x.full}` : x.full}</span>
                                     </span>
                                     {x.gap && <span style={{ fontSize: 11, color: AMBER }}>incomplete</span>}
                                     <span style={{ marginLeft: "auto", fontSize: 11, color: MUT, fontVariantNumeric: "tabular-nums" }}>{nameById.has(c.id) ? lit.toFixed(2) : ""}</span>
@@ -483,55 +505,65 @@ export default function BrickBench({ active = true }: BrickBenchProps) {
                             </div>
                         );
                     })}
-                </div>
-
-                {/* Fluorophore / channel / cell field */}
-                <div style={{ marginTop: 28, paddingTop: 22, borderTop: `1px solid ${LINE}` }}>
-                    <div style={{ ...SEC, marginBottom: 12 }}>Fluorophore</div>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 8, alignItems: "center" }}>
-                        <span style={{ ...SEC, marginRight: 2 }}>Channel</span>
-                        {channels.length > 1 && <Btn tone={channel === "merge" ? "on" : "quiet"} onClick={() => setChannel("merge")}>Merge</Btn>}
-                        {channels.map((c) => (
-                            <Btn key={c.name} tone={channel === c.name ? "on" : "quiet"} onClick={() => setChannel(c.name)}
-                                style={{ borderColor: channel === c.name ? c.color : LINE, color: channel === c.name ? c.color : INK }}>{c.name}</Btn>
-                        ))}
-                        {channels.length === 0 && <span style={{ fontSize: 11.5, color: MUT }}>no fluorophore in this circuit</span>}
-                    </div>
-                    <svg viewBox="0 0 300 230" style={{ width: "100%", height: "auto", display: "block", borderRadius: 8, background: "#05080a" }}>
-                        {CELLS.map((cell, ci) => {
-                            const { css, tot } = field;
-                            const a = channels.length ? Math.min(1, tot * 0.35) : 0;
-                            return (
-                                <g key={ci} transform={`translate(${cell.x} ${cell.y}) rotate(${cell.a})`}>
-                                    <rect x={-23} y={-7.5} width={46} height={15} rx={7.5} fill={channels.length ? css : "#1a2420"} opacity={channels.length ? 0.15 + 0.85 * a : 0.9} />
-                                    <rect x={-23} y={-7.5} width={46} height={15} rx={7.5} fill="none" stroke="#4a5a55" strokeWidth=".8" opacity=".55" />
-                                </g>
-                            );
-                        })}
-                        <text x="10" y="17" fontSize="10.5" fontFamily={MONO} fill={channel === "merge" ? "#8a968c" : (channels.find((c) => c.name === channel)?.color || "#8a968c")}>
-                            {channels.length ? (channel === "merge" ? "merge" : channel) : "brightfield"}
-                        </text>
-                        <text x="290" y="17" textAnchor="end" fontSize="10.5" fontFamily={MONO} fill="#8a968c">t = {timeNow.toFixed(1)}</text>
-                    </svg>
-                    <div style={{ padding: "8px 2px 0" }}>
-                        <Slider label="Gain" value={gain} min={0.4} max={3.5} log onChange={setGain} fmt={(v) => `${v.toFixed(1)}×`} />
-                    </div>
-                </div>
+                </div>}
             </section>
 
-            {/* ── Brick Bench main area ─────────────────────── */}
-            <main className="brick-bench bb-col" style={{ flex: "1 1 0", minWidth: 0, overflowY: "auto", padding: "26px 30px 44px" }}>
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: 12, marginBottom: 22 }}>
-                    <h1 style={{ fontSize: 28, fontWeight: 500, margin: 0, fontFamily: "inherit" }}>Brick Bench</h1>
-                    <span style={{ fontSize: 13.5, color: MUT }}>the wiring and the trace update as you build</span>
+            <main className="brick-bench" style={{
+                flex: "1 1 0", minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column",
+                gap: 10, padding: "12px 14px 14px", overflow: "hidden",
+            }}>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10, flex: "0 0 auto" }}>
+                    <h1 style={{ fontSize: 22, fontWeight: 500, margin: 0, fontFamily: "inherit" }}>Brick Bench</h1>
+                    <span style={{ fontSize: 12.5, color: MUT }}>the wiring and the trace update as you build</span>
                 </div>
 
-                {/* WIRING */}
-                <div style={{ background: PANEL, border: `1px solid ${LINE}`, borderRadius: 12, padding: 20, marginBottom: 18 }}>
-                    <div style={{ ...SEC, marginBottom: 14 }}>Wiring</div>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 28, alignItems: "flex-start" }}>
-                        <div style={{ flex: "1 1 300px", minWidth: 0, maxWidth: 460 }}>
-                            <svg viewBox={`0 0 ${SCENE_W} ${SCENE_H}`} style={{ width: "100%", height: "auto", display: "block" }}>
+                <div style={{
+                    flex: "1.15 1 0", minHeight: 0, display: "flex", flexDirection: "column",
+                    background: PANEL, border: `1px solid ${LINE}`, borderRadius: 12, padding: "10px 12px 8px",
+                }}>
+                    <div style={{ ...SEC, marginBottom: 6, flex: "0 0 auto" }}>Results</div>
+                    <div style={{ flex: "1 1 auto", minHeight: 0, display: "flex", gap: 14, alignItems: "stretch" }}>
+                        <div style={{ flex: "1 1 auto", minWidth: 0, minHeight: 0 }}>
+                            <svg viewBox={`0 0 ${PW} ${PH}`} preserveAspectRatio="xMidYMid meet" style={{ width: "100%", height: "100%", display: "block" }}>
+                                {[0, yMax / 2, yMax].map((v) => (
+                                    <g key={v}>
+                                        <line x1={PL} y1={py(v)} x2={PW - PR} y2={py(v)} stroke={LINE} strokeWidth="0.6" />
+                                        <text x={PL - 8} y={py(v) + 4} textAnchor="end" fontSize="13" fill={MUT}>{v >= 10 ? v.toFixed(0) : v.toFixed(1)}</text>
+                                    </g>
+                                ))}
+                                {sim && an.info.map((x) => {
+                                    const i = names.indexOf(nameById.get(x.c.id) ?? "");
+                                    if (i < 0) return null;
+                                    let d = "";
+                                    for (let p = 0; p < sim.time.length; p++) d += (p ? "L" : "M") + px(sim.time[p]).toFixed(1) + " " + py(sim.values[p][i]).toFixed(1);
+                                    return <path key={x.c.id} d={d} fill="none" stroke={x.color} strokeWidth={x.product?.kind === "reporter" ? 3.2 : 2.2}
+                                        opacity={selId ? (selId === x.c.id ? 1 : 0.3) : 0.95} />;
+                                })}
+                                {pts > 0 && <line x1={px(timeNow)} y1={PT} x2={px(timeNow)} y2={PH - PB} stroke={INK} strokeWidth="1.2" opacity={0.7} />}
+                            </svg>
+                        </div>
+                        <div style={{ flex: "0 0 168px", minWidth: 0 }}>
+                            <Btn tone={playing ? "go" : "quiet"} onClick={() => setPlaying((p) => !p)} style={{ width: "100%", textAlign: "center", marginBottom: 12 }}>{playing ? "Pause" : "Play"}</Btn>
+                            <div style={{ marginBottom: 10 }}>
+                                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: MUT, marginBottom: 2 }}>
+                                    <span>Time</span><span style={{ color: INK, fontVariantNumeric: "tabular-nums" }}>t = {timeNow.toFixed(1)}</span>
+                                </div>
+                                <input type="range" min={0} max={1} step={0.002} value={frac} onChange={(e) => { setPlaying(false); setFrac(parseFloat(e.target.value)); }}
+                                    style={{ width: "100%", accentColor: GO }} aria-label="Time cursor" />
+                            </div>
+                            <Slider label="Simulation length T" value={T} min={5} max={160} onChange={(v) => setT(Math.round(v))} fmt={(v) => `${Math.round(v)}`} />
+                        </div>
+                    </div>
+                </div>
+
+                <div style={{ flex: "1 1 0", minHeight: 0, display: "flex", gap: 10 }}>
+                    <div style={{
+                        flex: "1 1 0", minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column",
+                        background: PANEL, border: `1px solid ${LINE}`, borderRadius: 12, padding: "10px 12px 10px",
+                    }}>
+                        <div style={{ ...SEC, marginBottom: 6, flex: "0 0 auto" }}>Wiring</div>
+                        <div style={{ flex: "1 1 auto", minHeight: 0 }}>
+                            <svg viewBox={`0 0 ${SCENE_W} ${SCENE_H}`} preserveAspectRatio="xMidYMid meet" style={{ width: "100%", height: "100%", display: "block" }}>
                                 {scene.arrows.map((a) => (
                                     <g key={a.id}>
                                         <path d={a.d} fill="none" stroke={a.color} strokeWidth={1.6 + 0.7 * (a.mult - 1)} opacity={0.9} />
@@ -566,55 +598,52 @@ export default function BrickBench({ active = true }: BrickBenchProps) {
                                 })}
                             </svg>
                         </div>
-                        <div style={{ flex: "1 1 220px", minWidth: 200, borderLeft: `3px solid ${GO}`, paddingLeft: 18, alignSelf: "stretch" }}>
-                            <div style={{ fontFamily: "inherit", fontSize: 15, lineHeight: 1.35 }}>{an.main}</div>
-                            {an.notes.map((n, i) => <div key={i} style={{ fontSize: 12, color: n.tone === "warn" ? AMBER : MUT, marginTop: 6, lineHeight: 1.45 }}>{n.text}</div>)}
-                            {simError && <div style={{ fontSize: 12, color: AMBER, marginTop: 8 }}>{simError}</div>}
+                        <div style={{ flex: "0 0 auto", marginTop: 8, paddingTop: 8, borderTop: `3px solid ${GO}`, maxHeight: 72, overflow: "auto" }}>
+                            <div style={{ fontFamily: "inherit", fontSize: 13.5, lineHeight: 1.35 }}>{an.main}</div>
+                            {an.notes.map((n, i) => <div key={i} style={{ fontSize: 12, color: n.tone === "warn" ? AMBER : MUT, marginTop: 4, lineHeight: 1.4 }}>{n.text}</div>)}
+                            {simError && <div style={{ fontSize: 12, color: AMBER, marginTop: 4 }}>{simError}</div>}
                         </div>
                     </div>
-                </div>
 
-                {/* RESULTS */}
-                <div style={{ background: PANEL, border: `1px solid ${LINE}`, borderRadius: 12, padding: 20 }}>
-                    <div style={{ ...SEC, marginBottom: 14 }}>Results</div>
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 28, alignItems: "flex-start" }}>
-                        <div style={{ flex: "1 1 360px", minWidth: 0 }}>
-                            <svg viewBox={`0 0 ${PW} ${PH}`} style={{ width: "100%", height: "auto", display: "block" }}>
-                                {[0, yMax / 2, yMax].map((v) => (
-                                    <g key={v}>
-                                        <line x1={PL} y1={py(v)} x2={PW - PR} y2={py(v)} stroke={LINE} strokeWidth="0.6" />
-                                        <text x={PL - 8} y={py(v) + 4} textAnchor="end" fontSize="13" fill={MUT}>{v >= 10 ? v.toFixed(0) : v.toFixed(1)}</text>
-                                    </g>
-                                ))}
-                                {sim && an.info.map((x) => {
-                                    const i = names.indexOf(nameById.get(x.c.id) ?? "");
-                                    if (i < 0) return null;
-                                    let d = "";
-                                    for (let p = 0; p < sim.time.length; p++) d += (p ? "L" : "M") + px(sim.time[p]).toFixed(1) + " " + py(sim.values[p][i]).toFixed(1);
-                                    return <path key={x.c.id} d={d} fill="none" stroke={x.color} strokeWidth={x.product?.kind === "reporter" ? 3.2 : 2.2}
-                                        opacity={selId ? (selId === x.c.id ? 1 : 0.3) : 0.95} />;
+                    <div style={{
+                        flex: "1 1 0", minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column",
+                        background: PANEL, border: `1px solid ${LINE}`, borderRadius: 12, padding: "10px 12px 8px",
+                    }}>
+                        <div style={{ ...SEC, marginBottom: 8, flex: "0 0 auto" }}>Fluorophore</div>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 8, alignItems: "center", flex: "0 0 auto" }}>
+                            <span style={{ ...SEC, marginRight: 2 }}>Channel</span>
+                            {channels.length > 1 && <Btn tone={channel === "merge" ? "on" : "quiet"} onClick={() => setChannel("merge")}>Merge</Btn>}
+                            {channels.map((c) => (
+                                <Btn key={c.name} tone={channel === c.name ? "on" : "quiet"} onClick={() => setChannel(c.name)}
+                                    style={{ borderColor: channel === c.name ? c.color : LINE, color: channel === c.name ? c.color : INK }}>{c.name}</Btn>
+                            ))}
+                            {channels.length === 0 && <span style={{ fontSize: 11.5, color: MUT }}>no fluorophore in this circuit</span>}
+                        </div>
+                        <div style={{ flex: "1 1 auto", minHeight: 0 }}>
+                            <svg viewBox="0 0 300 230" preserveAspectRatio="xMidYMid meet" style={{ width: "100%", height: "100%", display: "block", borderRadius: 8, background: "#05080a" }}>
+                                {CELLS.map((cell, ci) => {
+                                    const { css, tot } = field;
+                                    const a = channels.length ? Math.min(1, tot * 0.35) : 0;
+                                    return (
+                                        <g key={ci} transform={`translate(${cell.x} ${cell.y}) rotate(${cell.a})`}>
+                                            <rect x={-23} y={-7.5} width={46} height={15} rx={7.5} fill={channels.length ? css : "#1a2420"} opacity={channels.length ? 0.15 + 0.85 * a : 0.9} />
+                                            <rect x={-23} y={-7.5} width={46} height={15} rx={7.5} fill="none" stroke="#4a5a55" strokeWidth=".8" opacity=".55" />
+                                        </g>
+                                    );
                                 })}
-                                {pts > 0 && <line x1={px(timeNow)} y1={PT} x2={px(timeNow)} y2={PH - PB} stroke={INK} strokeWidth="1.2" opacity={0.7} />}
+                                <text x="10" y="17" fontSize="10.5" fontFamily={MONO} fill={channel === "merge" ? "#8a968c" : (channels.find((c) => c.name === channel)?.color || "#8a968c")}>
+                                    {channels.length ? (channel === "merge" ? "merge" : channel) : "brightfield"}
+                                </text>
+                                <text x="290" y="17" textAnchor="end" fontSize="10.5" fontFamily={MONO} fill="#8a968c">t = {timeNow.toFixed(1)}</text>
                             </svg>
                         </div>
-                        <div style={{ flex: "0 0 220px", maxWidth: 250, minWidth: 190 }}>
-                            <Btn tone={playing ? "go" : "quiet"} onClick={() => setPlaying((p) => !p)} style={{ width: "100%", textAlign: "center", marginBottom: 20 }}>{playing ? "Pause" : "Play"}</Btn>
-                            <div style={{ marginBottom: 14 }}>
-                                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: MUT, marginBottom: 2 }}>
-                                    <span>Time</span><span style={{ color: INK, fontVariantNumeric: "tabular-nums" }}>t = {timeNow.toFixed(1)}</span>
-                                </div>
-                                <input type="range" min={0} max={1} step={0.002} value={frac} onChange={(e) => { setPlaying(false); setFrac(parseFloat(e.target.value)); }}
-                                    style={{ width: "100%", accentColor: GO }} aria-label="Time cursor" />
-                            </div>
-                            <Slider label="Simulation length T" value={T} min={5} max={160} onChange={(v) => setT(Math.round(v))} fmt={(v) => `${Math.round(v)}`} />
+                        <div style={{ flex: "0 0 auto", paddingTop: 6 }}>
+                            <Slider label="Gain" value={gain} min={0.4} max={3.5} log onChange={setGain} fmt={(v) => `${v.toFixed(1)}×`} />
                         </div>
                     </div>
                 </div>
-
-                <div style={{ fontSize: 12, color: MUT, lineHeight: 1.55, marginTop: 14, maxWidth: 760 }}>
-                    The trace and the field share one time cursor and one trajectory from the simulator. A gene with no regulators sits at its basal level. Raising γ on a regulated gene lowers its steady concentration toward that basal level.
-                </div>
             </main>
+            <DebugChat context={debugContext} />
         </div>
     );
 }
