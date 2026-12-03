@@ -64,10 +64,10 @@ export default function DebugChat({ context }: { context: DebugContext }) {
         <div style={{ position: "fixed", left: 16, bottom: 16, zIndex: 70, maxHeight: "calc(100vh - 24px)", display: "flex", flexDirection: "column", alignItems: "flex-start", fontFamily: "inherit" }}>
             {open && (
                 <section aria-label="Debug chat" style={{
-                    width: "min(360px, calc(100vw - 32px))", height: "min(360px, calc(100vh - 110px))",
+                    width: "min(380px, calc(100vw - 32px))", height: "min(440px, calc(100vh - 110px))",
                     marginBottom: 10, display: "flex", flexDirection: "column", minHeight: 0, overflow: "hidden",
-                    background: PANEL, color: INK, border: `1px solid ${LINE}`, borderRadius: 14,
-                    boxShadow: "0 16px 40px rgba(0,0,0,.28)",
+                    background: PANEL, color: INK, border: `2px solid ${GO}`, borderRadius: 14,
+                    boxShadow: "0 18px 48px rgba(0,0,0,.45), 0 0 0 1px rgba(74,222,128,.25)",
                 }}>
                     <header style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderBottom: `1px solid ${LINE}` }}>
                         <div style={{ flex: 1 }}>
@@ -95,10 +95,10 @@ export default function DebugChat({ context }: { context: DebugContext }) {
                             </div>
                         ))}
                     </div>
-                    <div style={{ display: "flex", gap: 6, overflow: "auto", padding: "8px 10px 0", flex: "0 0 auto" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, padding: "8px 10px 0", flex: "0 0 auto" }}>
                         {PROMPTS.map((p) => (
                             <button key={p} type="button" onClick={() => void send(p)} disabled={busy}
-                                style={{ flex: "0 0 auto", background: "transparent", color: INK, border: `1px solid ${LINE}`, borderRadius: 99, padding: "4px 8px", cursor: "pointer", fontSize: 11.5 }}>
+                                style={{ background: FIELD, color: INK, border: `1px solid ${LINE}`, borderRadius: 8, padding: "8px 10px", cursor: "pointer", fontSize: 12, lineHeight: 1.3, textAlign: "left" }}>
                                 {p}
                             </button>
                         ))}
@@ -114,7 +114,7 @@ export default function DebugChat({ context }: { context: DebugContext }) {
                 </section>
             )}
             <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
-                style={{ width: 56, height: 56, borderRadius: 999, border: "none", background: GO, color: "var(--bb-go-ink)", fontWeight: 700, cursor: "pointer", boxShadow: "0 8px 20px rgba(0,0,0,.25)" }}>
+                style={{ width: 64, height: 64, borderRadius: 999, border: "2px solid var(--bb-go-ink)", background: GO, color: "var(--bb-go-ink)", fontWeight: 700, cursor: "pointer", boxShadow: "0 10px 24px rgba(0,0,0,.4), 0 0 0 4px rgba(74,222,128,.28)" }}>
                 {open ? "Close" : "Debug"}
             </button>
         </div>

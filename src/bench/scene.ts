@@ -1,10 +1,10 @@
 import { Info, RegEdge } from "./analyse";
 import { LC, Letter } from "./parts";
 
-export const SCENE_W = 400;
-export const SCENE_H = 320;
-const BLH = 30;
-const CHW = 6.35;
+export const SCENE_W = 560;
+export const SCENE_H = 300;
+const BLH = 38;
+const CHW = 8.1;
 
 export type SceneNode = {
     id: number;
@@ -36,7 +36,7 @@ export type SceneArrow = {
     incoherent: boolean;
 };
 
-export type Scene = { nodes: SceneNode[]; arrows: SceneArrow[] };
+export type Scene = { nodes: SceneNode[]; arrows: SceneArrow[]; viewBox: string };
 
 function blockW(label: string): number {
     return Math.max(74, Math.round(label.length * CHW) + 18);
@@ -47,12 +47,13 @@ export function buildScene(info: Info[], edges: RegEdge[], incoherent: Set<Lette
     const pos = new Map<number, { x: number; y: number }>();
     const N = info.length;
     if (N === 1) pos.set(info[0].c.id, { x: SCENE_W / 2, y: SCENE_H / 2 });
-    else if (N === 2) info.forEach((x, i) => pos.set(x.c.id, { x: SCENE_W / 2, y: 105 + i * 110 }));
+    else if (N === 2) info.forEach((x, i) => pos.set(x.c.id, { x: 150 + i * 260, y: SCENE_H / 2 }));
     else if (N > 2) {
-        const Rr = N <= 4 ? 106 : 118;
+        const Rx = N <= 4 ? 210 : 230;
+        const Ry = N <= 4 ? 112 : 124;
         info.forEach((x, i) => {
             const a = -Math.PI / 2 + (2 * Math.PI * i) / N;
-            pos.set(x.c.id, { x: SCENE_W / 2 + Rr * Math.cos(a) * 1.06, y: SCENE_H / 2 + Rr * Math.sin(a) * 0.92 });
+            pos.set(x.c.id, { x: SCENE_W / 2 + Rx * Math.cos(a), y: SCENE_H / 2 + Ry * Math.sin(a) });
         });
     }
 
@@ -119,7 +120,7 @@ export function buildScene(info: Info[], edges: RegEdge[], incoherent: Set<Lette
         const p0 = exitPoint(e.s, ux, uy);
         const p1 = exitPoint(e.t, -ux, -uy);
         const twin = edges.some((o) => o.s === e.t && o.t === e.s);
-        const off = twin ? 22 : Math.min(24, L * 0.14);
+        const off = twin ? 36 : Math.min(46, L * 0.2);
         const mx = (p0.x + p1.x) / 2 - uy * off;
         const my = (p0.y + p1.y) / 2 + ux * off;
         const q = (t: number) => {
@@ -149,5 +150,28 @@ export function buildScene(info: Info[], edges: RegEdge[], incoherent: Set<Lette
             incoherent: incoherent.has(e.letter),
         });
     }
-    return { nodes, arrows };
+    return { nodes, arrows, viewBox: sceneViewBox(nodes, arrows) };
+}
+
+/** Tight bounds so the diagram fills the panel instead of sitting in empty canvas. */
+function sceneViewBox(nodes: SceneNode[], arrows: SceneArrow[]): string {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const add = (x: number, y: number) => {
+        minX = Math.min(minX, x);
+        minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x);
+        maxY = Math.max(maxY, y);
+    };
+    for (const n of nodes) {
+        add(n.x - n.w / 2, n.y - n.h / 2);
+        add(n.x + n.w / 2, n.y + n.h / 2);
+    }
+    for (const a of arrows) {
+        add(a.x1, a.y1);
+        add(a.mx, a.my);
+        if (a.self) add(a.mx, a.my - 28);
+    }
+    if (!nodes.length || !Number.isFinite(minX)) return `0 0 ${SCENE_W} ${SCENE_H}`;
+    const pad = 16;
+    return `${(minX - pad).toFixed(1)} ${(minY - pad).toFixed(1)} ${(maxX - minX + pad * 2).toFixed(1)} ${(maxY - minY + pad * 2).toFixed(1)}`;
 }

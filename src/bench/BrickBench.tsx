@@ -22,7 +22,7 @@ import {
     startsOK,
 } from "./parts";
 import { PRESETS } from "./presets";
-import { buildScene, SCENE_H, SCENE_W } from "./scene";
+import { buildScene } from "./scene";
 
 const INK = "var(--bb-ink)";
 const MUT = "var(--bb-mut)";
@@ -558,18 +558,18 @@ export default function BrickBench({ active = true }: BrickBenchProps) {
 
                 <div style={{ flex: "1 1 0", minHeight: 0, display: "flex", gap: 10 }}>
                     <div style={{
-                        flex: "1 1 0", minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column",
+                        flex: "2 1 0", minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column",
                         background: PANEL, border: `1px solid ${LINE}`, borderRadius: 12, padding: "10px 12px 10px",
                     }}>
                         <div style={{ ...SEC, marginBottom: 6, flex: "0 0 auto" }}>Wiring</div>
                         <div style={{ flex: "1 1 auto", minHeight: 0 }}>
-                            <svg viewBox={`0 0 ${SCENE_W} ${SCENE_H}`} preserveAspectRatio="xMidYMid meet" style={{ width: "100%", height: "100%", display: "block" }}>
+                            <svg viewBox={scene.viewBox} preserveAspectRatio="xMidYMid meet" style={{ width: "100%", height: "100%", display: "block" }}>
                                 {scene.arrows.map((a) => (
                                     <g key={a.id}>
-                                        <path d={a.d} fill="none" stroke={a.color} strokeWidth={1.6 + 0.7 * (a.mult - 1)} opacity={0.9} />
+                                        <path d={a.d} fill="none" stroke={a.color} strokeWidth={2.4 + 0.8 * (a.mult - 1)} opacity={0.9} />
                                         {a.pol === "rep"
-                                            ? <line x1={a.x1 - a.tpx * 7} y1={a.y1 - a.tpy * 7} x2={a.x1 + a.tpx * 7} y2={a.y1 + a.tpy * 7} stroke={a.color} strokeWidth="2.8" strokeLinecap="round" />
-                                            : <path d={`M ${a.x1 + a.tux * 8} ${a.y1 + a.tuy * 8} L ${a.x1 - a.tpx * 5.5} ${a.y1 - a.tpy * 5.5} L ${a.x1 + a.tpx * 5.5} ${a.y1 + a.tpy * 5.5} Z`} fill={a.color} />}
+                                            ? <line x1={a.x1 - a.tpx * 10} y1={a.y1 - a.tpy * 10} x2={a.x1 + a.tpx * 10} y2={a.y1 + a.tpy * 10} stroke={a.color} strokeWidth="3.4" strokeLinecap="round" />
+                                            : <path d={`M ${a.x1 + a.tux * 11} ${a.y1 + a.tuy * 11} L ${a.x1 - a.tpx * 7} ${a.y1 - a.tpy * 7} L ${a.x1 + a.tpx * 7} ${a.y1 + a.tpy * 7} Z`} fill={a.color} />}
                                         {!a.self && a.mult > 1 && (
                                             <text x={a.mx} y={a.my + 3.5} textAnchor="middle" fontSize="10" fontFamily={MONO} fill={a.incoherent ? AMBER : MUT}
                                                 style={{ paintOrder: "stroke", stroke: PANEL, strokeWidth: 3 }}>×{a.mult}</text>
@@ -591,7 +591,7 @@ export default function BrickBench({ active = true }: BrickBenchProps) {
                                                 <rect key={si} x={node.x - node.w / 2} y={node.y - node.h / 2 + si * segH} width={7} height={segH}
                                                     fill={L ? LC[L as keyof typeof LC] : "#6d786f"} rx={2} />
                                             ))}
-                                            <text x={node.x + 4} y={node.y + 4} textAnchor="middle" fontSize="10" fontFamily={MONO} fontWeight="600"
+                                            <text x={node.x + 4} y={node.y + 5} textAnchor="middle" fontSize="13" fontFamily={MONO} fontWeight="600"
                                                 fill={INK} style={{ pointerEvents: "none" }}>{node.label}</text>
                                         </g>
                                     );
@@ -606,7 +606,7 @@ export default function BrickBench({ active = true }: BrickBenchProps) {
                     </div>
 
                     <div style={{
-                        flex: "1 1 0", minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column",
+                        flex: "1 1 0", minWidth: 0, maxWidth: "34%", minHeight: 0, display: "flex", flexDirection: "column",
                         background: PANEL, border: `1px solid ${LINE}`, borderRadius: 12, padding: "10px 12px 8px",
                     }}>
                         <div style={{ ...SEC, marginBottom: 8, flex: "0 0 auto" }}>Fluorophore</div>
@@ -619,7 +619,7 @@ export default function BrickBench({ active = true }: BrickBenchProps) {
                             ))}
                             {channels.length === 0 && <span style={{ fontSize: 11.5, color: MUT }}>no fluorophore in this circuit</span>}
                         </div>
-                        <div style={{ flex: "1 1 auto", minHeight: 0 }}>
+                        <div style={{ flex: "1 1 auto", minHeight: 0, position: "relative" }}>
                             <svg viewBox="0 0 300 230" preserveAspectRatio="xMidYMid meet" style={{ width: "100%", height: "100%", display: "block", borderRadius: 8, background: "#05080a" }}>
                                 {CELLS.map((cell, ci) => {
                                     const { css, tot } = field;
@@ -634,8 +634,8 @@ export default function BrickBench({ active = true }: BrickBenchProps) {
                                 <text x="10" y="17" fontSize="10.5" fontFamily={MONO} fill={channel === "merge" ? "#8a968c" : (channels.find((c) => c.name === channel)?.color || "#8a968c")}>
                                     {channels.length ? (channel === "merge" ? "merge" : channel) : "brightfield"}
                                 </text>
-                                <text x="290" y="17" textAnchor="end" fontSize="10.5" fontFamily={MONO} fill="#8a968c">t = {timeNow.toFixed(1)}</text>
                             </svg>
+                            <span style={{ position: "absolute", top: 8, right: 10, fontSize: 13, fontWeight: 500, lineHeight: 1, color: INK, fontVariantNumeric: "tabular-nums", pointerEvents: "none" }}>t = {timeNow.toFixed(1)}</span>
                         </div>
                         <div style={{ flex: "0 0 auto", paddingTop: 6 }}>
                             <Slider label="Gain" value={gain} min={0.4} max={3.5} log onChange={setGain} fmt={(v) => `${v.toFixed(1)}×`} />
