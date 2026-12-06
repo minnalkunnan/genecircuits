@@ -35,6 +35,7 @@ import {ApplyCircuitTemplateProps, CircuitTemplate, AppNode} from "./types";
 import { useAppearance } from "./context";
 import { useCircuitContext, useSelectionStateContext, useHillCoefficientContext, useWindowStateContext } from "./hooks";
 import BrickBench from "./bench/BrickBench";
+import { BENCH_LOAD_EVENT } from "./bench/saveBench";
 import { SimulatorMode } from "./components/Ribbon/Ribbon";
 import hillCoefficientType from "./types/HillCoefficientType";
 import { turingPatternSimulatorHref } from "./utils/turingPatternSimulatorHref";
@@ -48,6 +49,13 @@ export default function CircuitBuilderFlow() {
         const requested = new URLSearchParams(window.location.search).get("mode");
         return requested === "canvas" ? "canvas" : "bench";
     });
+
+    // Opening a Brick Bench file from another mode should land on the bench
+    useEffect(() => {
+        const showBench = () => setMode("bench");
+        window.addEventListener(BENCH_LOAD_EVENT, showBench);
+        return () => window.removeEventListener(BENCH_LOAD_EVENT, showBench);
+    }, []);
 
     useEffect(() => {
         const media = window.matchMedia('(max-width: 800px)');

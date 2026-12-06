@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { useCircuitContext, useHillCoefficientContext, useWindowStateContext } from '../../hooks';
-import { fetchOutput, formatBackendJson, formatCircuitExportJson, abortFetch } from "../../utils"
+import { fetchOutput, formatBackendJson, formatCircuitExportJson, abortFetch, downloadJson } from "../../utils"
 import { turingPatternSimulatorHref } from "../../utils/turingPatternSimulatorHref";
+import { BENCH_SAVE_EVENT, BenchSaveDetail } from "../../bench/saveBench";
 import { saveCircuitAsImage } from "./SaveImage"; // Import our new function
 import {
     Play,
@@ -200,17 +201,15 @@ const TopRibbon: React.FC<{ mode?: SimulatorMode; onModeChange?: (mode: Simulato
     }
 
     const handleSaveProject = () => {
+        // Brick Bench keeps its genes in its own state, so it saves itself
+        if (mode === "bench") {
+            const detail: BenchSaveDetail = { projectName: circuitSettings.projectName ?? "" };
+            window.dispatchEvent(new CustomEvent(BENCH_SAVE_EVENT, { detail }));
+            return;
+        }
         if(nodes.length === 0 && edges.length === 0) { showAlert("Nothing to save."); return; }
         const circuitJson: ProjectDataType = formatCircuitExportJson(circuitSettings, nodes, edges, proteins, hillCoefficients);
-        const blob = new Blob([JSON.stringify(circuitJson, null, 2)], {
-            type: "application/json",
-        });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${circuitSettings.projectName || "circuit"}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+        downloadJson(`${circuitSettings.projectName || "circuit"}.json`, circuitJson);
     }
 
     return (

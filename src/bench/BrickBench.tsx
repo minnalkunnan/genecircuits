@@ -22,6 +22,9 @@ import {
     startsOK,
 } from "./parts";
 import { PRESETS } from "./presets";
+import { BENCH_LOAD_EVENT, BENCH_SAVE_EVENT, BenchProject, BenchSaveDetail, benchFileName, benchProject } from "./saveBench";
+import { useAlert } from "../components/Alerts/AlertProvider";
+import { downloadJson } from "../utils/downloadJson";
 import { buildScene } from "./scene";
 
 const INK = "var(--bb-ink)";
@@ -111,6 +114,35 @@ export default function BrickBench({ active = true }: BrickBenchProps) {
     const debugContext = useMemo(() => buildDebugContext(an, sim, simError), [an, sim, simError]);
     const payload = useMemo(() => compileCircuit(cons, T), [cons, T]);
     const scene = useMemo(() => buildScene(an.info, an.edges, an.incoherent), [an]);
+
+    const { showAlert } = useAlert();
+    useEffect(() => {
+        const save = (e: Event) => {
+            const { projectName } = (e as CustomEvent<BenchSaveDetail>).detail;
+            if (!cons.length) { showAlert("Nothing to save."); return; }
+            downloadJson(benchFileName(projectName), benchProject(projectName, key, T, cons));
+        };
+        window.addEventListener(BENCH_SAVE_EVENT, save);
+        return () => window.removeEventListener(BENCH_SAVE_EVENT, save);
+    }, [cons, key, T, showAlert]);
+    useEffect(() => {
+        const open = (e: Event) => {
+            const project = (e as CustomEvent<BenchProject>).detail;
+            seedIds(project.constructs); // new parts get ids above the loaded ones
+            setCons(project.constructs);
+            setOpenIds(new Set());
+            setDraftId(null);
+            setT(project.simulationLength);
+            setKey(project.preset in PRESETS ? project.preset : "blank");
+            setSelId(null);
+            setRuleNote(null);
+            setFrac(0);
+            setPlaying(true);
+            setChannel("merge");
+        };
+        window.addEventListener(BENCH_LOAD_EVENT, open);
+        return () => window.removeEventListener(BENCH_LOAD_EVENT, open);
+    }, []);
 
     const names = sim?.names ?? [];
     const pts = sim?.time.length ?? 0;
