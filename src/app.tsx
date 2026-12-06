@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import "@radix-ui/themes/styles.css";
 import './index.css';
+import '../public/navbar.css';
 import CircuitBuilderFlow from "./CircuitBuilderFlow";
 import { ReactFlowProvider } from "@xyflow/react";
 import { ToolboxProvider, ThemeProvider, useAppearance } from "./context";

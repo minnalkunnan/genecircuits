@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Reaction-Diffusion Simulator</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <script>
     // Appearance: ?theme= from the parent app, else the saved choice, else dark.
     (function () {
@@ -142,8 +143,8 @@
       /* equal side columns keep the title field centered on the page */
       grid-template-columns: minmax(0, 1fr) minmax(0, 400px) minmax(0, 1fr);
       align-items: center;
-      padding: 8px 16px;
-      min-height: 56px;
+      padding: 12px;
+      min-height: 65px;
       color: var(--chrome-ink);
       background: var(--chrome-bg);
       border-bottom: 1px solid var(--border-app);
@@ -162,8 +163,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 40px;
-      height: 40px;
+      width: 24px;
+      height: 24px;
       flex-shrink: 0;
       color: inherit;
       text-decoration: none;
@@ -196,7 +197,7 @@
 
     /* Text size="3" weight bold — app title */
     .app-title {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       color: var(--chrome-ink);
       letter-spacing: -0.02em;
@@ -220,6 +221,8 @@
       transition: background 0.12s, border-color 0.12s;
     }
 
+    .h-file-actions { display: flex; align-items: center; gap: 8px; }
+
     .icon-btn:hover:not(:disabled) {
       background: var(--btn-hover-bg);
       border-color: var(--border-app);
@@ -237,7 +240,8 @@
       background: var(--input-bg);
       border: 1px solid var(--border-subtle);
       border-radius: 6px;
-      padding: 8px 14px;
+      height: 32px;
+      padding: 0 8px;
       text-align: center;
       outline: none;
       width: 100%;
@@ -351,6 +355,7 @@
     }
 
     .settings-footer {
+      gap: 12px;
       display: flex;
       justify-content: flex-end;
       margin-top: 24px;
@@ -896,28 +901,27 @@
     @media (max-width: 800px) {
       header {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: auto minmax(0, 1fr);
         grid-template-areas:
-          "brand"
-          "project"
-          "actions";
+          "brand project"
+          "files actions";
         gap: 8px;
-        padding: 8px 10px;
+        padding: 8px;
       }
 
       .h-left {
-        grid-area: brand;
-        justify-content: center;
-        gap: 7px;
+        display: contents;
       }
 
       .logo-home {
-        width: 32px;
-        height: 32px;
+        grid-area: brand;
+        width: 24px;
+        height: 24px;
+        margin-inline: 6px;
       }
 
       .app-title {
-        font-size: 14px;
+        display: none;
       }
 
       .h-center {
@@ -928,23 +932,27 @@
 
       .proj-input {
         max-width: none;
-        min-height: 40px;
+        min-height: 32px;
       }
 
       .h-right {
         grid-area: actions;
-        justify-content: center;
-        gap: 6px;
+        justify-content: flex-end;
+        gap: 4px;
       }
 
       .icon-btn,
       .run-btn,
       .time-badge {
-        min-height: 40px;
+        min-height: 38px;
+        height: 38px;
       }
 
+      .icon-btn { width: 38px; }
+      .h-file-actions { grid-area: files; }
+
       .run-btn {
-        width: 44px;
+        width: 38px;
         padding-inline: 0;
       }
 
@@ -1046,21 +1054,24 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="navbar.css" />
 </head>
 
 <body>
   <div id="app">
 
     <!-- ── Header ── -->
-    <header>
+    <header class="simulator-navbar">
       <div class="h-left">
         <a class="logo-home" id="link-home" href="/?mode=bench" title="Back to Brick Bench" aria-label="Back to Brick Bench">
-          <svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true">
-            <polygon points="14,2 24,7.5 24,20.5 14,26 4,20.5 4,7.5" fill="none" stroke="#3ca683" stroke-width="2.2" />
-            <polygon points="14,8 19.5,11.2 19.5,17.8 14,21 8.5,17.8 8.5,11.2" fill="#3ca683" opacity="0.25" />
-          </svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 16 1.5 1.5"></path><path d="m14 8-1.5-1.5"></path><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"></path><path d="m16.5 10.5 1 1"></path><path d="m17 6-2.891-2.891"></path><path d="M2 15c6.667-6 13.333 0 20-6"></path><path d="m20 9 .891.891"></path><path d="M3.109 14.109 4 15"></path><path d="m6.5 12.5 1 1"></path><path d="m7 18 2.891 2.891"></path><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"></path></svg>
         </a>
         <span class="app-title">Reaction-Diffusion Simulator</span>
+        <div class="h-file-actions">
+        <button class="icon-btn" id="btn-save-config" aria-label="Save configuration">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>
+        </button>
+        </div>
       </div>
 
       <div class="h-center">
@@ -1069,46 +1080,37 @@
       </div>
 
       <div class="h-right">
-        <button class="icon-btn" id="btn-save-config" title="Save configuration" aria-label="Save configuration">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" />
-            <polyline points="17 21 17 13 7 13 7 21" />
-            <polyline points="7 3 7 8 15 8" />
-          </svg>
+        <button class="icon-btn" id="btn-step" aria-label="Step one frame (paused)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" x2="6" y1="4" y2="20"></line><polygon points="10,4 20,12 10,20"></polygon></svg>
         </button>
-        <button class="icon-btn" id="btn-step" title="Step one frame (paused)">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <polygon points="5 3 19 12 5 21 5 3" />
-            <line x1="19" y1="3" x2="19" y2="21" />
-          </svg>
-        </button>
-        <button class="run-btn" id="btn-run">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" id="run-icon">
-            <polygon points="5 3 19 12 5 21 5 3" />
-          </svg>
+        <button class="run-btn" id="btn-run" aria-label="Run Simulation">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="run-icon"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
           <span id="run-label">Run Simulation</span>
         </button>
         <div class="time-badge">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3ca683" stroke-width="2">
-            <circle cx="12" cy="12" r="10" />
-            <polyline points="12 6 12 12 16 14" />
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
           <span class="time-badge-val" id="time-display">0.0</span>
         </div>
-        <button class="icon-btn" id="btn-reset" title="Restart from current seeds" aria-label="Restart from current seeds">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <polyline points="1 4 1 10 7 10" />
-            <path d="M3.51 15a9 9 0 102.13-9.36L1 10" />
-          </svg>
+        <button class="icon-btn" id="btn-reset" aria-label="Restart from current seeds">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
         </button>
-        <button class="icon-btn" id="btn-settings" title="Settings" aria-label="Settings">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3" />
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-          </svg>
+        <button class="icon-btn" id="btn-clear-canvas" aria-label="Clear Canvas">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+        </button>
+        <button class="icon-btn" id="btn-settings" aria-label="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
         </button>
       </div>
     </header>
+
+    <dialog class="settings-dialog" id="clear-canvas-dialog" aria-labelledby="clear-canvas-title" aria-describedby="clear-canvas-description">
+      <h2 class="settings-title" id="clear-canvas-title">Clear the canvas?</h2>
+      <p class="settings-desc" id="clear-canvas-description">This will stop the simulation and remove all activity and seeds from the grid. This action cannot be undone.</p>
+      <form method="dialog" class="settings-footer">
+        <button class="run-btn" value="cancel" autofocus>Cancel</button>
+        <button class="run-btn" value="clear">Clear</button>
+      </form>
+    </dialog>
 
     <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
       <div class="settings-head">
@@ -1674,13 +1676,14 @@
 
     function setRunningState(val) {
       running = val;
+      btnRun.setAttribute("aria-label", running ? "Pause simulation" : "Run Simulation");
       if (running) {
         runLabel.textContent = 'Pause';
-        runIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+        runIcon.innerHTML = "<rect x=\"14\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"></rect><rect x=\"6\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\"></rect>";
         btnStep.disabled = true;
       } else {
         runLabel.textContent = 'Run Simulation';
-        runIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+        runIcon.innerHTML = "<polygon points=\"6 3 20 12 6 21 6 3\"></polygon>";
         btnStep.disabled = false;
       }
       syncOverlayState();
@@ -1794,6 +1797,23 @@
       }, 40);
     }
 
+    function clearCanvas() {
+      paramDragResume = false;
+      handlePause();
+      manualSeedIndices.clear();
+      lastAppliedSeedIndices = [];
+      // Clear both buffers directly so Random mode does not generate new seeds.
+      bufsA.forEach(buffer => buffer.fill(0));
+      bufsI.forEach(buffer => buffer.fill(0));
+      curBuf = 0;
+      simTime = 0;
+      stepCount = 0;
+      drawGrid();
+      updateDisplays();
+      syncOverlayState();
+      syncSeedCursor();
+    }
+
     function safeConfigFileName(title) {
       const cleaned = title
         .trim()
@@ -1834,9 +1854,9 @@
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-      btnSaveConfig.title = 'Configuration saved';
+      btnSaveConfig.setAttribute('aria-label', 'Configuration saved');
       window.setTimeout(() => {
-        btnSaveConfig.title = 'Save configuration';
+        btnSaveConfig.setAttribute('aria-label', 'Save configuration');
       }, 1500);
     }
 
@@ -1844,6 +1864,68 @@
     btnStep.addEventListener('click', handleStep);
     btnSaveConfig.addEventListener('click', saveConfiguration);
     document.getElementById('btn-reset').addEventListener('click', handleReset);
+
+    // Render above the iframe boundary so header tooltips are not clipped.
+    let tooltipDocument = document;
+    let tooltipFrame = null;
+    try {
+      if (window.frameElement) {
+        tooltipFrame = window.frameElement;
+        tooltipDocument = tooltipFrame.ownerDocument;
+      }
+    } catch (_) { /* Standalone/cross-origin pages use their own document. */ }
+    const navTooltip = tooltipDocument.createElement('div');
+    navTooltip.id = 'reaction-diffusion-nav-tooltip';
+    navTooltip.setAttribute('role', 'tooltip');
+    Object.assign(navTooltip.style, {
+      position: 'fixed', display: 'none', zIndex: '2147483647',
+      padding: '4px 8px', borderRadius: '4px', background: '#202020',
+      color: '#fff', font: '12px/16px system-ui, sans-serif',
+      whiteSpace: 'nowrap', pointerEvents: 'none',
+    });
+    tooltipDocument.body.appendChild(navTooltip);
+    let tooltipButton = null;
+    function hideNavTooltip() {
+      navTooltip.style.display = 'none';
+      if (tooltipButton && tooltipDocument === document) tooltipButton.removeAttribute('aria-describedby');
+      tooltipButton = null;
+    }
+    document.querySelectorAll('header button[aria-label]').forEach(button => {
+      const show = () => {
+        hideNavTooltip();
+        tooltipButton = button;
+        navTooltip.textContent = button.getAttribute('aria-label');
+        navTooltip.style.display = 'block';
+        const rect = button.getBoundingClientRect();
+        const frame = tooltipFrame ? tooltipFrame.getBoundingClientRect() : { left: 0, top: 0 };
+        const width = navTooltip.offsetWidth;
+        const height = navTooltip.offsetHeight;
+        const viewportWidth = tooltipDocument.documentElement.clientWidth;
+        navTooltip.style.left = Math.max(4, Math.min(frame.left + rect.left + rect.width / 2 - width / 2, viewportWidth - width - 4)) + 'px';
+        const top = frame.top + rect.top - height - 6;
+        navTooltip.style.top = (top >= 4 ? top : frame.top + rect.bottom + 6) + 'px';
+        if (tooltipDocument === document) button.setAttribute('aria-describedby', navTooltip.id);
+      };
+      button.addEventListener('mouseenter', show);
+      button.addEventListener('focus', show);
+      button.addEventListener('mouseleave', hideNavTooltip);
+      button.addEventListener('blur', hideNavTooltip);
+      button.addEventListener('click', hideNavTooltip);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') hideNavTooltip();
+    });
+    window.addEventListener('resize', hideNavTooltip);
+    window.addEventListener('pagehide', () => navTooltip.remove());
+
+    const clearCanvasDialog = document.getElementById('clear-canvas-dialog');
+    document.getElementById('btn-clear-canvas').addEventListener('click', () => {
+      clearCanvasDialog.returnValue = '';
+      clearCanvasDialog.showModal();
+    });
+    clearCanvasDialog.addEventListener('close', () => {
+      if (clearCanvasDialog.returnValue === 'clear') clearCanvas();
+    });
 
     // Settings: light/dark mode. Applies here immediately and tells the parent app
     // (when embedded) so both stay in sync; standalone it is saved to localStorage.
